@@ -1,0 +1,975 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAVE EL.exe</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=DM+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ background:#090812;
+ color:white;
+ font-family:'DM Sans',sans-serif;
+ overflow:hidden;
+}
+
+.game{
+ min-height:100vh;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:10px;
+}
+
+.game-box{
+ width:min(100%,950px);
+ position:relative;
+ overflow:hidden;
+ border:1px solid #49365f;
+ border-radius:18px;
+ background:#111020;
+ box-shadow:0 0 60px #8a48c533;
+}
+
+.topbar{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding:14px 20px;
+ background:#171426;
+ border-bottom:1px solid #45345b;
+ font-size:11px;
+}
+
+.logo{
+ color:#d7aaff;
+ font-family:'Press Start 2P';
+ font-size:10px;
+}
+
+.stats{color:#e8d9ff}
+
+canvas{
+ display:block;
+ width:100%;
+ background:#17152b;
+ image-rendering:pixelated;
+}
+
+.overlay{
+ position:absolute;
+ inset:48px 0 0;
+ z-index:5;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ padding:15px;
+ background:#090812eF;
+ backdrop-filter:blur(8px);
+}
+
+.hidden{display:none!important}
+
+.panel{
+ width:min(100%,470px);
+ padding:25px;
+ text-align:center;
+ border:1px solid #77549a;
+ border-radius:18px;
+ background:linear-gradient(145deg,#211a32,#100f1c);
+ box-shadow:0 0 45px #a45ce522;
+}
+
+.eyebrow{
+ color:#c69bff;
+ font-family:'Press Start 2P';
+ font-size:9px;
+ line-height:1.8;
+}
+
+.big{font-size:48px;margin:12px}
+
+h1{
+ font-family:'Press Start 2P';
+ font-size:clamp(16px,3vw,23px);
+ line-height:1.8;
+ color:#f0d9ff;
+}
+
+h2{color:#e4baff}
+
+.desc{
+ color:#d2c8df;
+ line-height:1.8;
+ font-size:14px;
+}
+
+button{
+ border:0;
+ cursor:pointer;
+ font-family:'DM Sans';
+ font-weight:800;
+}
+
+.primary{
+ margin-top:15px;
+ padding:14px 22px;
+ border-radius:9px;
+ background:linear-gradient(135deg,#c28cff,#8952c7);
+ color:#160d24;
+}
+
+.primary:active{transform:scale(.96)}
+
+.controls{
+ display:flex;
+ justify-content:space-between;
+ padding:12px 18px;
+ background:#171426;
+ color:#bcb0d0;
+ font-size:11px;
+}
+
+.touch-controls{
+ display:none;
+ justify-content:space-between;
+ padding:12px;
+ background:#171426;
+ gap:10px;
+}
+
+.touch-group{display:flex;gap:8px}
+
+.touch-controls button{
+ width:54px;
+ height:48px;
+ border-radius:10px;
+ color:white;
+ background:#47335f;
+ font-size:18px;
+ touch-action:none;
+}
+
+.touch-controls button:active{background:#a56bd6}
+
+/* ENDING ANIMATION */
+
+.celebration{
+ position:relative;
+ display:flex;
+ justify-content:center;
+ align-items:flex-end;
+ gap:35px;
+ height:145px;
+ margin:15px 0;
+ overflow:hidden;
+}
+
+.person{
+ font-size:65px;
+ position:relative;
+ animation:happyJump .65s ease-in-out infinite alternate;
+}
+
+.person:nth-child(2){
+ animation-delay:.32s;
+}
+
+@keyframes happyJump{
+ from{transform:translateY(0) rotate(-8deg)}
+ to{transform:translateY(-42px) rotate(8deg)}
+}
+
+.heart{
+ position:absolute;
+ font-size:20px;
+ animation:floatHeart 2s ease-in-out infinite;
+}
+
+.heart:nth-child(3){left:15%;animation-delay:.3s}
+.heart:nth-child(4){right:15%;animation-delay:.8s}
+.heart:nth-child(5){left:50%;animation-delay:1.2s}
+
+@keyframes floatHeart{
+ 0%{transform:translateY(40px) scale(.5);opacity:0}
+ 50%{opacity:1}
+ 100%{transform:translateY(-110px) scale(1.2);opacity:0}
+}
+
+.end-panel{
+ animation:appear .9s ease;
+}
+
+@keyframes appear{
+ from{opacity:0;transform:scale(.8)}
+ to{opacity:1;transform:scale(1)}
+}
+
+@media(max-width:650px){
+ .game{padding:4px}
+ .topbar{padding:12px;font-size:9px}
+ .logo{font-size:8px}
+ .controls{display:none}
+ .touch-controls{display:flex}
+ .panel{padding:17px}
+ .desc{font-size:12px}
+ .celebration{height:115px}
+ .person{font-size:55px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+<div class="game-box">
+
+<div class="topbar">
+ <div class="logo">SAVE EL.exe</div>
+ <div class="stats">
+  <span id="levelText">LEVEL 1</span>
+  &nbsp; | &nbsp;
+  <span id="healthText">♥ ♥ ♥</span>
+ </div>
+</div>
+
+<canvas id="gameCanvas" width="900" height="500"></canvas>
+
+<!-- START -->
+<div class="overlay" id="startScreen">
+ <div class="panel">
+  <div class="eyebrow">INCOMING MESSAGE · EL.exe</div>
+  <div class="big">💌</div>
+  <h1>KAK JOVEEE...</h1>
+
+  <p class="desc">
+   Kak Joveee, tolongg aku!! 🥺
+   <br><br>
+   Aku lagi dikurung di sebuah kastil
+   yang dijaga monster-monster.
+   <br><br>
+   Please come save me, Kak.
+   I'm waiting for you...
+  </p>
+
+  <div class="eyebrow">SENDER: EL ♡</div>
+  <button class="primary" onclick="startGame()">
+   I'M COMING, EL →
+  </button>
+ </div>
+</div>
+
+<!-- LEVEL MESSAGE -->
+<div class="overlay hidden" id="messageScreen">
+ <div class="panel">
+  <div class="big">🗝️</div>
+  <h1 id="messageTitle">LEVEL COMPLETED!</h1>
+  <p class="desc" id="messageDesc"></p>
+  <button class="primary" onclick="continueLevel()">
+   CONTINUE →
+  </button>
+ </div>
+</div>
+
+<!-- ENDING -->
+<div class="overlay hidden" id="endScreen">
+ <div class="panel end-panel">
+
+  <div class="eyebrow">MISSION COMPLETED ♡</div>
+
+  <h1>YOU SAVED NDUTT!</h1>
+
+  <div class="celebration">
+   <div class="person">🥷</div>
+   <div class="person">👸🏻</div>
+   <div class="heart">💜</div>
+   <div class="heart">💕</div>
+   <div class="heart">💗</div>
+  </div>
+
+  <h2>FINALLY TOGETHER!</h2>
+
+  <p class="desc">
+   You found me, Kak Jove!
+   <br>
+   And now we're finally together. ♡
+   <br><br>
+   Thank you for coming all this way
+   just to save your little Ndutt.
+  </p>
+
+  <div class="eyebrow">A LITTLE MESSAGE FOR YOU</div>
+
+  <h2>Good morning, Kak Jove!</h2>
+
+  <p class="desc">
+   I hope your day is as wonderful
+   as you are.
+   <br><br>
+   Don't forget to smile today.
+   Someone is cheering for you. ♡
+  </p>
+
+  <div class="eyebrow">WITH LOVE, EL ♡</div>
+
+  <button class="primary" onclick="location.reload()">
+   PLAY AGAIN ↻
+  </button>
+
+ </div>
+</div>
+
+<div class="controls">
+ <span>A / D : MOVE</span>
+ <span>SPACE / W : JUMP</span>
+ <span>J / ENTER : MAGIC ATTACK</span>
+</div>
+
+<div class="touch-controls">
+ <div class="touch-group">
+  <button id="leftBtn">◀</button>
+  <button id="rightBtn">▶</button>
+ </div>
+ <div class="touch-group">
+  <button id="jumpBtn">↑</button>
+  <button id="attackBtn">⚔</button>
+ </div>
+</div>
+
+</div>
+</div>
+
+<script>
+const canvas=document.getElementById("gameCanvas");
+const ctx=canvas.getContext("2d");
+
+const startScreen=document.getElementById("startScreen");
+const messageScreen=document.getElementById("messageScreen");
+const endScreen=document.getElementById("endScreen");
+
+const levelText=document.getElementById("levelText");
+const healthText=document.getElementById("healthText");
+
+let gameStarted=false;
+let gamePaused=true;
+let currentLevel=0;
+let score=0;
+let cameraX=0;
+let lastTime=0;
+
+const worldWidth=1800;
+const floorY=430;
+
+const keys={};
+
+let player;
+let enemies=[];
+let projectiles=[];
+let particles=[];
+let hazards=[];
+let keyItem;
+let gateOpen=false;
+let checkpoint=70;
+
+const levels=[
+ {name:"THE DARK FOREST",enemies:3},
+ {name:"THE HAUNTED CASTLE",enemies:4},
+ {name:"THE FINAL GATE",enemies:5}
+];
+
+function createPlayer(){
+ player={
+  x:checkpoint,
+  y:floorY-55,
+  w:38,
+  h:55,
+  vx:0,
+  vy:0,
+  speed:4.3,
+  jumpPower:13,
+  health:3,
+  facing:1,
+  grounded:true,
+  attackCooldown:0,
+  invincible:0
+ };
+}
+
+function setupLevel(){
+ enemies=[];
+ projectiles=[];
+ particles=[];
+ hazards=[];
+ cameraX=0;
+ gateOpen=false;
+ checkpoint=70;
+
+ createPlayer();
+
+ for(let i=0;i<levels[currentLevel].enemies;i++){
+  enemies.push({
+   x:380+i*220,
+   y:floorY-35,
+   w:38,
+   h:35,
+   vx:i%2===0?1.2:-1.2,
+   alive:true,
+   phase:Math.random()*10
+  });
+ }
+
+ // SPIKE TRAPS
+ const positions=[
+  230,510,720,990,1220,1470
+ ];
+
+ positions.forEach((x,i)=>{
+  if(i<3+currentLevel){
+   hazards.push({
+    x:x+currentLevel*15,
+    y:floorY-18,
+    w:42,
+    h:18
+   });
+  }
+ });
+
+ keyItem={
+  x:worldWidth-230,
+  y:floorY-55,
+  collected:false
+ };
+
+ levelText.textContent="LEVEL "+(currentLevel+1);
+ updateHealth();
+}
+
+function updateHealth(){
+ healthText.textContent="♥ ".repeat(player.health);
+}
+
+function startGame(){
+ startScreen.classList.add("hidden");
+ gameStarted=true;
+ gamePaused=false;
+ currentLevel=0;
+ score=0;
+ setupLevel();
+}
+
+function continueLevel(){
+ messageScreen.classList.add("hidden");
+
+ if(currentLevel>=2){
+  endScreen.classList.remove("hidden");
+  gamePaused=true;
+  return;
+ }
+
+ currentLevel++;
+ setupLevel();
+ gamePaused=false;
+}
+
+function showMessage(title,description){
+ document.getElementById("messageTitle").textContent=title;
+ document.getElementById("messageDesc").textContent=description;
+ messageScreen.classList.remove("hidden");
+ gamePaused=true;
+}
+
+function createParticles(x,y,color,amount){
+ for(let i=0;i<amount;i++){
+  particles.push({
+   x,y,
+   vx:(Math.random()-.5)*5,
+   vy:(Math.random()-.5)*5,
+   life:25,
+   color
+  });
+ }
+}
+
+function attack(){
+ if(!gameStarted||gamePaused||player.attackCooldown>0)return;
+
+ player.attackCooldown=22;
+
+ projectiles.push({
+  x:player.x+player.w/2,
+  y:player.y+23,
+  vx:player.facing*11,
+  life:80
+ });
+
+ createParticles(
+  player.x+player.w/2,
+  player.y+25,
+  "#d7aaff",5
+ );
+}
+
+function jump(){
+ if(!gameStarted||gamePaused)return;
+
+ if(player.grounded){
+  player.vy=-player.jumpPower;
+  player.grounded=false;
+ }
+}
+
+function damagePlayer(){
+ if(player.invincible>0)return;
+
+ player.health--;
+ player.invincible=90;
+ player.vy=-7;
+ player.vx=player.x<worldWidth/2?-5:5;
+
+ createParticles(player.x+15,player.y+20,"#ff8dbe",12);
+ updateHealth();
+
+ if(player.health<=0){
+  player.health=3;
+  player.x=checkpoint;
+  player.y=floorY-player.h;
+  player.vx=0;
+  player.vy=0;
+  player.invincible=120;
+  updateHealth();
+ }
+}
+
+function update(dt){
+ if(!gameStarted||gamePaused)return;
+
+ const step=Math.min(dt/16.67,2);
+
+ // MOVEMENT
+ if(keys["arrowright"]||keys["d"]){
+  player.vx=player.speed;
+  player.facing=1;
+ }else if(keys["arrowleft"]||keys["a"]){
+  player.vx=-player.speed;
+  player.facing=-1;
+ }else{
+  player.vx*=.75;
+ }
+
+ player.x+=player.vx*step;
+ player.x=Math.max(0,Math.min(worldWidth-player.w,player.x));
+
+ // GRAVITY
+ player.vy+=.65*step;
+ player.y+=player.vy*step;
+
+ if(player.y+player.h>=floorY){
+  player.y=floorY-player.h;
+  player.vy=0;
+  player.grounded=true;
+ }
+
+ if(player.attackCooldown>0)player.attackCooldown-=step;
+ if(player.invincible>0)player.invincible-=step;
+
+ // SPIKE COLLISION
+ hazards.forEach(h=>{
+  const hit=
+   player.x+player.w>h.x+5 &&
+   player.x<h.x+h.w-5 &&
+   player.y+player.h>h.y+5 &&
+   player.y<h.y+h.h;
+
+  if(hit)damagePlayer();
+ });
+
+ // ENEMIES
+ enemies.forEach(enemy=>{
+  if(!enemy.alive)return;
+
+  enemy.x+=enemy.vx*step;
+
+  if(enemy.x<280||enemy.x>worldWidth-300){
+   enemy.vx*=-1;
+  }
+
+  enemy.phase+=.08*step;
+
+  const hit=
+   player.x<enemy.x+enemy.w &&
+   player.x+player.w>enemy.x &&
+   player.y<enemy.y+enemy.h &&
+   player.y+player.h>enemy.y;
+
+  if(hit)damagePlayer();
+ });
+
+ // MAGIC PROJECTILES
+ projectiles.forEach(p=>{
+  p.x+=p.vx*step;
+  p.life-=step;
+
+  enemies.forEach(enemy=>{
+   if(!enemy.alive)return;
+
+   const hit=
+    p.x>enemy.x &&
+    p.x<enemy.x+enemy.w &&
+    p.y>enemy.y &&
+    p.y<enemy.y+enemy.h;
+
+   if(hit){
+    enemy.alive=false;
+    p.life=0;
+    score+=100;
+    createParticles(enemy.x+15,enemy.y+15,"#c99aff",15);
+   }
+  });
+ });
+
+ projectiles=projectiles.filter(p=>p.life>0);
+
+ particles.forEach(p=>{
+  p.x+=p.vx*step;
+  p.y+=p.vy*step;
+  p.life-=step;
+ });
+
+ particles=particles.filter(p=>p.life>0);
+
+ // KEY
+ const allEnemiesGone=enemies.every(e=>!e.alive);
+
+ if(allEnemiesGone){
+  keyItem.collected=true;
+ }
+
+ const nearKey=
+  keyItem.collected&&
+  Math.abs(player.x-keyItem.x)<45;
+
+ if(nearKey){
+  gateOpen=true;
+  checkpoint=player.x;
+ }
+
+ // GATE
+ if(player.x>worldWidth-120&&gateOpen){
+  if(currentLevel===2){
+   showMessage(
+    "THE CASTLE IS SAFE!",
+    "You did it, Kak Jove! The final gate is open. ♡"
+   );
+
+   const btn=messageScreen.querySelector("button");
+   btn.textContent="SEE YOUR REWARD →";
+  }else{
+   showMessage(
+    "LEVEL COMPLETED!",
+    "You are getting closer to saving El. Keep going, Kak Jove! ♡"
+   );
+
+   messageScreen.querySelector("button").textContent="NEXT LEVEL →";
+  }
+ }
+
+ cameraX=Math.max(
+  0,
+  Math.min(worldWidth-canvas.width,player.x-300)
+ );
+}
+
+function drawBackground(){
+ const gradient=ctx.createLinearGradient(0,0,0,500);
+ gradient.addColorStop(0,"#21152d");
+ gradient.addColorStop(1,"#0b0a18");
+
+ ctx.fillStyle=gradient;
+ ctx.fillRect(0,0,900,500);
+
+ // MOON
+ ctx.fillStyle="#d9c6ff";
+ ctx.beginPath();
+ ctx.arc(740-cameraX*.08,90,34,0,Math.PI*2);
+ ctx.fill();
+
+ // STARS
+ for(let i=0;i<45;i++){
+  const x=(i*173-cameraX*.15)%900;
+  const y=30+(i*47)%220;
+
+  ctx.fillStyle=i%3===0?"#e8cfff":"#8175a8";
+  ctx.fillRect((x+900)%900,y,2,2);
+ }
+
+ // CASTLE SILHOUETTE
+ for(let i=0;i<7;i++){
+  const x=i*180-cameraX*.35;
+
+  ctx.fillStyle="#181426";
+  ctx.fillRect(x,240,110,190);
+  ctx.fillRect(x+20,190,30,50);
+  ctx.fillRect(x+75,210,25,30);
+
+  ctx.fillStyle="#30213e";
+  ctx.fillRect(x+30,285,12,22);
+  ctx.fillRect(x+75,285,12,22);
+ }
+}
+
+function drawWorld(){
+ ctx.save();
+ ctx.translate(-cameraX,0);
+
+ // GROUND
+ ctx.fillStyle="#282039";
+ ctx.fillRect(0,floorY,worldWidth,100);
+
+ ctx.fillStyle="#76558d";
+ ctx.fillRect(0,floorY,worldWidth,5);
+
+ for(let i=0;i<worldWidth;i+=70){
+  ctx.fillStyle="#48355e";
+  ctx.fillRect(i,floorY+18,25,3);
+ }
+
+ // SPIKES
+ hazards.forEach(h=>{
+  ctx.fillStyle="#ff668e";
+
+  for(let x=0;x<h.w;x+=12){
+   ctx.beginPath();
+   ctx.moveTo(h.x+x,h.y+h.h);
+   ctx.lineTo(h.x+x+6,h.y);
+   ctx.lineTo(h.x+x+12,h.y+h.h);
+   ctx.fill();
+  }
+
+  ctx.fillStyle="#ffb0ca";
+  ctx.fillRect(h.x,h.y+h.h-3,h.w,3);
+ });
+
+ // ENEMIES
+ enemies.forEach(enemy=>{
+  if(!enemy.alive)return;
+
+  const bounce=Math.sin(enemy.phase)*3;
+
+  ctx.fillStyle="#a66ce0";
+  ctx.beginPath();
+  ctx.ellipse(
+   enemy.x+19,enemy.y+20+bounce,
+   19,16,0,Math.PI,0
+  );
+  ctx.fill();
+
+  ctx.fillRect(enemy.x,enemy.y+19+bounce,38,13);
+
+  ctx.fillStyle="white";
+  ctx.fillRect(enemy.x+8,enemy.y+17+bounce,6,7);
+  ctx.fillRect(enemy.x+24,enemy.y+17+bounce,6,7);
+
+  ctx.fillStyle="#24142e";
+  ctx.fillRect(enemy.x+10,enemy.y+19+bounce,3,4);
+  ctx.fillRect(enemy.x+26,enemy.y+19+bounce,3,4);
+ });
+
+ // KEY
+ if(!keyItem.collected){
+  ctx.fillStyle="#ffdc80";
+  ctx.font="30px serif";
+  ctx.fillText("🗝️",keyItem.x,keyItem.y+30);
+ }
+
+ // GATE
+ ctx.fillStyle=gateOpen?"#a978d0":"#59446e";
+ ctx.fillRect(worldWidth-95,floorY-110,75,110);
+
+ ctx.fillStyle="#171020";
+ ctx.beginPath();
+ ctx.arc(worldWidth-57,floorY-75,26,Math.PI,0);
+ ctx.fill();
+ ctx.fillRect(worldWidth-83,floorY-75,52,75);
+
+ ctx.fillStyle="#e8caff";
+ ctx.font="12px 'Press Start 2P'";
+ ctx.fillText(gateOpen?"OPEN":"LOCKED",worldWidth-106,floorY-125);
+
+ // PLAYER
+ if(player.invincible<=0||Math.floor(player.invincible/5)%2===0){
+  drawPlayer();
+ }
+
+ // MAGIC
+ projectiles.forEach(p=>{
+  ctx.fillStyle="#e2c1ff";
+  ctx.shadowColor="#c48bff";
+  ctx.shadowBlur=15;
+
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,8,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.shadowBlur=0;
+ });
+
+ // PARTICLES
+ particles.forEach(p=>{
+  ctx.globalAlpha=Math.max(0,p.life/25);
+  ctx.fillStyle=p.color;
+  ctx.fillRect(p.x,p.y,5,5);
+  ctx.globalAlpha=1;
+ });
+
+ ctx.restore();
+}
+
+function drawPlayer(){
+ const x=player.x;
+ const y=player.y;
+
+ // BODY
+ ctx.fillStyle="#26243d";
+ ctx.fillRect(x+7,y+18,25,28);
+
+ // HEAD
+ ctx.fillStyle="#e8c6b8";
+ ctx.fillRect(x+7,y+3,25,20);
+
+ // HOOD
+ ctx.fillStyle="#171323";
+ ctx.fillRect(x+3,y,33,15);
+
+ // MASK
+ ctx.fillStyle="#b38bd7";
+ ctx.fillRect(x+6,y+14,28,8);
+
+ // EYES
+ ctx.fillStyle="white";
+ ctx.fillRect(
+  x+(player.facing===1?23:10),
+  y+9,5,4
+ );
+
+ // BELT
+ ctx.fillStyle="#d7aaff";
+ ctx.fillRect(x+7,y+37,25,4);
+
+ // LEGS
+ ctx.fillStyle="#171323";
+ ctx.fillRect(x+8,y+44,9,11);
+ ctx.fillRect(x+23,y+44,9,11);
+
+ // SCARF
+ ctx.fillStyle="#b56cda";
+ ctx.fillRect(
+  x+(player.facing===1?-9:30),
+  y+18,12,5
+ );
+
+ // SWORD EFFECT
+ if(player.attackCooldown>12){
+  ctx.fillStyle="#e6d4ff";
+  ctx.fillRect(
+   x+(player.facing===1?32:-13),
+   y+25,17,4
+  );
+ }
+}
+
+function draw(){
+ drawBackground();
+ drawWorld();
+
+ if(!gameStarted){
+  ctx.fillStyle="#d6c0ee";
+  ctx.font="15px 'Press Start 2P'";
+  ctx.fillText("A HERO'S JOURNEY",290,270);
+  return;
+ }
+
+ ctx.fillStyle="#e4d1ff";
+ ctx.font="11px 'Press Start 2P'";
+ ctx.fillText("SCORE: "+score,20,30);
+
+ if(enemies.every(e=>!e.alive)&&!keyItem.collected){
+  ctx.fillText("FIND THE KEY!",350,55);
+ }
+
+ if(!enemies.every(e=>!e.alive)){
+  ctx.fillStyle="#ffb6d6";
+  ctx.fillText("DEFEAT THE MONSTERS!",320,80);
+ }
+}
+
+function gameLoop(time){
+ const dt=lastTime?time-lastTime:16.67;
+ lastTime=time;
+
+ update(dt);
+ draw();
+
+ requestAnimationFrame(gameLoop);
+}
+
+// KEYBOARD
+document.addEventListener("keydown",e=>{
+ const key=e.key.toLowerCase();
+
+ if(["arrowleft","arrowright","arrowup"," "].includes(key)){
+  e.preventDefault();
+ }
+
+ keys[key]=true;
+
+ if(key===" "||key==="w"||key==="arrowup")jump();
+ if(key==="j"||key==="enter")attack();
+});
+
+document.addEventListener("keyup",e=>{
+ keys[e.key.toLowerCase()]=false;
+});
+
+// MOBILE CONTROLS
+function bindHoldButton(id,key){
+ const button=document.getElementById(id);
+
+ button.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  keys[key]=true;
+ });
+
+ ["pointerup","pointerleave","pointercancel"].forEach(event=>{
+  button.addEventListener(event,()=>{
+   keys[key]=false;
+  });
+ });
+}
+
+bindHoldButton("leftBtn","arrowleft");
+bindHoldButton("rightBtn","arrowright");
+
+document.getElementById("jumpBtn").addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ jump();
+});
+
+document.getElementById("attackBtn").addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ attack();
+});
+
+setupLevel();
+gamePaused=true;
+
+requestAnimationFrame(gameLoop);
+</script>
+
+</body>
+</html>
